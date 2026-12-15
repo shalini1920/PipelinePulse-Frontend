@@ -71,15 +71,24 @@ function App() {
   };
 
   const fetchDockerContainers = async () => {
-    try {
-      const data = await getDockerContainers();
-      setContainers(data);
-      setDockerError("");
-    } catch (err) {
+  try {
+    const data = await getDockerContainers();
+    setContainers(data);
+    setDockerError("");
+  } catch (err) {
+    setContainers([]);
+
+    if (err.response?.status === 503) {
+      setDockerError(
+        "Docker monitoring is unavailable in the cloud environment. Run PipelinePulse locally to monitor your Docker containers."
+      );
+    } else {
       setDockerError("Unable to retrieve Docker containers.");
       console.error("Docker API Error:", err);
     }
-  };
+  }
+};
+  
   const fetchDeployments = async () => {
   try {
     const data = await getDeployments();
@@ -643,8 +652,20 @@ function App() {
               </div>
 
               {dockerError ? (
-                <p className="text-red-400 text-sm">{dockerError}</p>
-              ) : (
+  <div className="rounded-xl border border-blue-400/20 bg-blue-400/5 p-5">
+    <div className="flex items-start gap-3">
+      <Info className="mt-0.5 text-blue-400 shrink-0" size={20} />
+      <div>
+        <p className="font-medium text-blue-300">
+          Docker monitoring unavailable
+        </p>
+        <p className="text-sm text-gray-400 mt-2">
+          {dockerError}
+        </p>
+      </div>
+    </div>
+  </div>
+) : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                     <DockerStat
@@ -755,9 +776,22 @@ function App() {
               </button>
             </div>
 
-            {dockerError ? (
-              <p className="text-red-400">{dockerError}</p>
-            ) : (
+             {dockerError ? (
+  <div className="rounded-xl border border-blue-400/20 bg-blue-400/5 p-5">
+    <div className="flex items-start gap-3">
+      <Info className="mt-0.5 text-blue-400 shrink-0" size={20} />
+      <div>
+        <p className="font-medium text-blue-300">
+          Docker monitoring unavailable
+        </p>
+        <p className="text-sm text-gray-400 mt-2">
+          {dockerError}
+        </p>
+      </div>
+    </div>
+  </div>
+) : (
+  
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                   <DockerStat
